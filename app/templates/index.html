@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{# Override the topbar so no page heading appears on the landing page #}
+{% block topbar_title %}{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero reveal">
+  <span class="eyebrow">RECONNAISSANCE &amp; ENUMERATION</span>
+  <h1 class="hero-heading">Identify network vulnerabilities in real time.</h1>
+  <p class="hero-subhead">A single-purpose suite of network security tools for passive certificate logs, multi-threaded directory fuzzing, and port scanning.</p>
+  <div>
+    <a href="#scanners-grid" class="btn btn-primary">Start Scanning</a>
+  </div>
+</section>
+
+<!-- Scanners Grid (Tool Cards) -->
+<section id="scanners-grid" class="section-spacer reveal">
+  <div style="text-align: center; margin-bottom: 40px;">
+    <span class="eyebrow">MODULES</span>
+    <h2 style="font-size: 32px; font-weight: 800; margin-top: 4px;">Available Scanner Tools</h2>
+  </div>
+
+  <div class="tools-grid">
+    <!-- Subdomain Card -->
+    <div class="card tool-card">
+      <div>
+        <div class="tool-card-title">
+          <svg class="tool-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          Subdomain Finder
+        </div>
+        <p class="tool-card-desc">Scan target domains using passive Certificate Transparency logs and active resolver brute-forcing. Uncover hidden hosts instantly.</p>
+      </div>
+      <a href="{{ url_for('subdomains.index') }}" class="btn btn-secondary btn-sm btn-full">Open Subdomains</a>
+    </div>
+
+    <!-- Fuzzer Card -->
+    <div class="card tool-card">
+      <div>
+        <div class="tool-card-title">
+          <svg class="tool-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+          Directory Fuzzer
+        </div>
+        <p class="tool-card-desc">Execute multi-threaded directory sweeps with custom wordlists to discover hidden files, directories, and configuration backups.</p>
+      </div>
+      <a href="{{ url_for('fuzzer.index') }}" class="btn btn-secondary btn-sm btn-full">Open Fuzzer</a>
+    </div>
+
+    <!-- Portscan Card -->
+    <div class="card tool-card">
+      <div>
+        <div class="tool-card-title">
+          <svg class="tool-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+          Port Scanner
+        </div>
+        <p class="tool-card-desc">Perform network host port sweeps utilizing Nmap. Automatically identifies running services and application version headers.</p>
+      </div>
+      <a href="{{ url_for('portscan.index') }}" class="btn btn-secondary btn-sm btn-full">Open Scanner</a>
+    </div>
+  </div>
+</section>
+
+<!-- Feature Sections (Alternating side-by-side) -->
+<section class="feature-section section-spacer">
+  <!-- Feature 1 -->
+  <div class="feature-row reveal">
+    <div class="feature-text">
+      <div class="feature-icon-wrap">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      </div>
+      <h3 class="feature-headline">Passive &amp; Active Subdomain Discovery</h3>
+      <ul class="feature-list">
+        <li class="feature-item"><span class="feature-item-plus">+</span> Passive crt.sh certificate logs parser for footprint-free intelligence gathering</li>
+        <li class="feature-item"><span class="feature-item-plus">+</span> High-performance active DNS resolver brute-forcing</li>
+        <li class="feature-item"><span class="feature-item-plus">+</span> Integrated HTTP banner probing to determine live services and server software</li>
+        <li class="feature-item"><span class="feature-item-plus">+</span> Selectable built-in small or medium prefix dictionary lists</li>
+      </ul>
+    </div>
+    <div class="feature-visual">
+      <div class="feature-illustration-card">
+        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+          <span class="mono small" style="color:var(--accent-blue)">dns_resolver.log</span>
+          <span class="status-pill status-done" style="font-size: 10px; padding: 2px 8px;"><span class="status-dot"></span>Active</span>
+        </div>
+        <div class="mono" style="font-size:11.5px; line-height:1.5; color:var(--text-heading);">
+          <div style="color:var(--text-muted); font-size: 10.5px;">&gt; Resolving target subdomains...</div>
+          <div>[+] <span style="color:var(--accent-green)">api.target.com</span> &rarr; 104.244.42.1</div>
+          <div>[+] <span style="color:var(--accent-green)">dev.target.com</span> &rarr; 104.244.42.2</div>
+          <div>[+] <span style="color:var(--accent-green)">admin.target.com</span> &rarr; CNAME prod-lb.aws</div>
+          <div style="opacity:0.5;">[+] <span style="color:var(--accent-green)">vpn.target.com</span> &rarr; 104.244.42.50</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feature 2 -->
+  <div class="feature-row reveal">
+    <div class="feature-text">
+      <div class="feature-icon-wrap" style="color: var(--accent-amber); background: rgba(255, 179, 0, 0.1); border-color: rgba(255, 179, 0, 0.2);">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+      </div>
+      <h3 class="feature-headline">Threaded Path &amp; Directory Fuzzing</h3>
+      <ul class="feature-list">
+        <li class="feature-item"><span class="feature-item-plus">+</span> Concurrent request worker threads with customizable task sizes</li>
+        <li class="feature-item"><span class="feature-item-plus">+</span> Response delays (ms) adjustments for target rate-limiting mitigation</li>
+        <li class="feature-item"><span class="feature-item-plus">+</span> File suffix extension appending (e.g. .bak, .zip, .php)</li>
+        <li class="feature-item"><span class="feature-item-plus">+</span> Automated soft-404 detection and response classification filtering</li>
+      </ul>
+    </div>
+    <div class="feature-visual">
+      <div class="feature-illustration-card">
+        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+          <span class="mono small" style="color:var(--accent-amber)">fuzz_results.csv</span>
+          <span class="status-pill status-running" style="font-size: 10px; padding: 2px 8px;"><span class="status-dot"></span>140 req/s</span>
+        </div>
+        <div class="mono" style="font-size:11px; line-height:1.5; color:var(--text-heading);">
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.04); padding-bottom:4px; margin-bottom:6px; color:var(--text-muted); font-size: 10px;">
+            <span>Path</span><span>Status</span><span>Size</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom: 2px;">
+            <span>/admin/login.php</span><span class="badge-status http-2xx" style="padding:0px 4px; font-size:10px;">200</span><span>4.2kb</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom: 2px;">
+            <span>/uploads/backup.zip</span><span class="badge-status http-3xx" style="padding:0px 4px; font-size:10px;">301</span><span>120mb</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; opacity:0.5;">
+            <span>/config.json</span><span class="badge-status http-4xx" style="padding:0px 4px; font-size:10px;">403</span><span>240b</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feature 3 -->
+  <div class="feature-row reveal">
+    <div class="feature-text">
+      <div class="feature-icon-wrap" style="color: var(--accent-red); background: rgba(255, 59, 78, 0.1); border-color: rgba(255, 59, 78, 0.2);">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+      </div>
+      <h3 class="feature-headline">Port Discovery &amp; Version Sweep</h3>
+      <ul class="feature-list">
+        <li class="feature-item"><span class="feature-item-plus">+</span> Comprehensive TCP/UDP host sweeps using local Nmap wrapper integrations</li>
+        <li class="feature-item"><span class="feature-item-plus">+</span> Service application banner scanning and active version identifier (-sV)</li>
+        <li class="feature-item"><span class="feature-item-plus">+</span> Quick scan profiles for top 100 ports or customizable sweep ports</li>
+        <li class="feature-item"><span class="feature-item-plus">+</span> Real-time scan result streaming and expansion analysis reports</li>
+      </ul>
+    </div>
+    <div class="feature-visual">
+      <div class="feature-illustration-card">
+        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+          <span class="mono small" style="color:var(--accent-red)">nmap_scan_report</span>
+          <span class="status-pill" style="font-size:10px; padding:2px 8px; color:var(--accent-red); background:rgba(255,59,78,0.08); border-color:rgba(255,59,78,0.15);"><span class="status-dot" style="background:var(--accent-red)"></span>Finished</span>
+        </div>
+        <div class="mono" style="font-size:11px; line-height:1.5; color:var(--text-heading);">
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.04); padding-bottom:4px; margin-bottom:6px; color:var(--text-muted); font-size: 10px;">
+            <span>Port</span><span>State</span><span>Service info</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom: 2px;">
+            <span>22/tcp</span><span style="color:var(--accent-red); font-weight:600;">open</span><span>OpenSSH 8.2p1 Ubuntu</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom: 2px;">
+            <span>80/tcp</span><span style="color:var(--accent-red); font-weight:600;">open</span><span>nginx 1.18.0 WebServer</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; opacity:0.5;">
+            <span>443/tcp</span><span style="color:var(--accent-red); font-weight:600;">open</span><span>nginx 1.18.0 SSL</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+{% block title %}Scan History{% endblock %}
+{% block page_title %}Scan History{% endblock %}
+
+{% block content %}
+<div class="reveal" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:30px; flex-wrap:wrap; gap:12px;">
+  <p class="muted" style="margin:0;">All scans run in this session. Click a row to expand findings.</p>
+  <button class="btn btn-ghost btn-sm" onclick="location.reload()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+    Refresh
+  </button>
+</div>
+
+{% if not scans %}
+<div class="empty-state reveal">
+  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48" class="empty-icon">
+    <circle cx="24" cy="24" r="20"/>
+    <path d="M24 14v10l6 4"/>
+  </svg>
+  <p class="empty-title">No scans yet</p>
+  <p class="muted">Run a scan from any tool and it'll appear here.</p>
+</div>
+{% else %}
+
+<!-- Running scans live banner -->
+<div id="live-banner"></div>
+
+<div class="card reveal" style="padding:0; overflow:hidden;">
+  <div class="table-wrap">
+    <table class="results-table" id="history-table">
+      <thead>
+        <tr>
+          <th style="width:40px;"></th>
+          <th>Tool</th>
+          <th>Target</th>
+          <th>Status</th>
+          <th>Findings</th>
+          <th>Started</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for scan in scans %}
+        <!-- Summary row -->
+        <tr class="scan-row" data-scan-id="{{ scan.id }}" data-status="{{ scan.status }}"
+            onclick="toggleFindings('{{ scan.id }}')" style="cursor:pointer;">
+          <td style="text-align: center;">
+            <span class="expand-chevron" id="chev-{{ scan.id }}">›</span>
+          </td>
+          <td>
+            <span class="badge badge-tool badge-{{ scan.tool }}">{{ scan.tool }}</span>
+          </td>
+          <td class="mono" style="font-weight: 500;">{{ scan.target }}</td>
+          <td>
+            <span class="status-pill status-{{ scan.status }}" id="pill-{{ scan.id }}">
+              <span class="status-dot"></span>
+              <span id="pill-txt-{{ scan.id }}">{{ scan.status }}</span>
+            </span>
+          </td>
+          <td class="mono" id="count-{{ scan.id }}" style="font-weight: 600; color: var(--text-heading);">{{ scan.results | length }}</td>
+          <td class="muted mono" style="font-size:12px;">{{ scan.created_at[:19].replace('T',' ') }}</td>
+          <td onclick="event.stopPropagation()">
+            <div style="display:flex; gap:8px;">
+              <a href="{{ url_for('dashboard.export_scan', scan_id=scan.id, fmt='json') }}"
+                 class="btn btn-xs btn-ghost">JSON</a>
+              <a href="{{ url_for('dashboard.export_scan', scan_id=scan.id, fmt='csv') }}"
+                 class="btn btn-xs btn-ghost">CSV</a>
+            </div>
+          </td>
+        </tr>
+        <!-- Findings expansion row -->
+        <tr class="findings-row hidden" id="findings-{{ scan.id }}">
+          <td colspan="7">
+            <div class="findings-panel" id="findings-panel-{{ scan.id }}">
+              <div class="findings-loading muted" style="padding:24px; font-size:13.5px;">
+                Loading findings…
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── Expand/collapse findings ──────────────────────────────────────────────
+const _loaded = {};
+
+function toggleFindings(scanId) {
+  const row  = document.getElementById('findings-' + scanId);
+  const chev = document.getElementById('chev-' + scanId);
+  if (!row) return;
+
+  const isOpen = !row.classList.contains('hidden');
+  if (isOpen) {
+    row.classList.add('hidden');
+    chev.classList.remove('open');
+    return;
+  }
+
+  row.classList.remove('hidden');
+  chev.classList.add('open');
+
+  if (!_loaded[scanId]) {
+    _loaded[scanId] = true;
+    fetchAndRender(scanId);
+  }
+}
+
+async function fetchAndRender(scanId) {
+  const panel = document.getElementById('findings-panel-' + scanId);
+  try {
+    const resp = await fetch('/scan/' + scanId + '/status');
+    const scan = await resp.json();
+    renderFindings(panel, scan);
+  } catch(e) {
+    panel.innerHTML = '<p class="muted" style="padding:20px 24px;">Failed to load findings.</p>';
+  }
+}
+
+function renderFindings(panel, scan) {
+  const results = scan.results || [];
+  const tool    = scan.tool;
+
+  if (results.length === 0) {
+    panel.innerHTML = '<p class="muted" style="padding:20px 24px;">No findings recorded for this scan.</p>';
+    return;
+  }
+
+  let html = '<div style="overflow-x:auto;"><table class="results-table findings-table">';
+
+  if (tool === 'portscan') {
+    html += `<thead><tr>
+      <th>Port</th><th>Protocol</th><th>State</th><th>Service</th><th>Version</th><th>IP</th>
+    </tr></thead><tbody>`;
+    results.forEach(r => {
+      const sc = r.state === 'open' ? 'state-open' : r.state === 'closed' ? 'state-closed' : 'state-filtered';
+      html += `<tr>
+        <td class="mono">${esc(r.port)}</td>
+        <td class="mono muted">${esc(r.protocol)}</td>
+        <td><span class="status-pill ${sc}"><span class="status-dot"></span>${esc(r.state)}</span></td>
+        <td class="mono">${esc(r.service||'—')}</td>
+        <td class="mono muted small">${esc(r.version||'—')}</td>
+        <td class="mono muted small">${esc(r.ip||'')}</td>
+      </tr>`;
+    });
+  } else if (tool === 'subdomain') {
+    html += `<thead><tr>
+      <th>Subdomain</th><th>IP(s)</th><th>CNAME</th><th>HTTP</th><th>Server</th><th>Title</th>
+    </tr></thead><tbody>`;
+    results.forEach(r => {
+      const code  = r.http_status;
+      const hc    = code ? httpClass(code) : '';
+      const badge = code ? `<span class="badge-status ${hc}">${code}</span>` : '<span class="muted">—</span>';
+      html += `<tr>
+        <td class="mono">${esc(r.subdomain)}</td>
+        <td class="mono small">${(r.ips||[]).map(esc).join('<br>')}</td>
+        <td class="mono small muted">${esc(r.cname||'—')}</td>
+        <td>${badge}</td>
+        <td class="mono small muted">${esc(r.server||'—')}</td>
+        <td class="small muted">${esc(r.title||'—')}</td>
+      </tr>`;
+    });
+  } else if (tool === 'fuzzer') {
+    html += `<thead><tr>
+      <th>Path</th><th>Status</th><th>Length</th><th>Time (ms)</th><th>Classification</th>
+    </tr></thead><tbody>`;
+    results.forEach(r => {
+      const cls = fuzzerClass(r.classification);
+      html += `<tr>
+        <td class="mono">${esc(r.path)}</td>
+        <td><span class="badge-status ${httpClass(r.status)}">${r.status}</span></td>
+        <td class="mono muted">${r.length}</td>
+        <td class="mono muted">${r.response_ms}</td>
+        <td>${cls}</td>
+      </tr>`;
+    });
+  }
+
+  html += '</tbody></table></div>';
+
+  // Params summary chips
+  const p = scan.params || {};
+  const paramParts = Object.entries(p)
+    .filter(([k,v]) => v !== null && v !== '' && v !== false)
+    .map(([k,v]) => `<span class="param-chip"><span class="muted">${esc(k)}:</span> ${esc(String(v))}</span>`);
+  if (paramParts.length) {
+    html = `<div class="findings-params">${paramParts.join('')}</div>` + html;
+  }
+
+  panel.innerHTML = html;
+}
+
+// ── Live polling for running scans ────────────────────────────────────────
+function pollRunning() {
+  const rows = document.querySelectorAll('.scan-row[data-status="running"], .scan-row[data-status="pending"]');
+  const banner = document.getElementById('live-banner');
+
+  if (!rows.length) {
+    if (banner) banner.innerHTML = '';
+    return;
+  }
+
+  if (banner) {
+    banner.innerHTML = `<div class="alert alert-info" style="margin-bottom:16px;">
+      ${rows.length} scan${rows.length > 1 ? 's' : ''} still running — counts update automatically.
+    </div>`;
+  }
+
+  rows.forEach(async function(row) {
+    const scanId = row.dataset.scanId;
+    try {
+      const resp = await fetch('/scan/' + scanId + '/status');
+      const scan = await resp.json();
+
+      const countEl  = document.getElementById('count-' + scanId);
+      const pill     = document.getElementById('pill-' + scanId);
+      const pillTxt  = document.getElementById('pill-txt-' + scanId);
+
+      if (countEl) countEl.textContent = (scan.results||[]).length;
+      if (pill)    pill.className = 'status-pill status-' + scan.status;
+      if (pillTxt) pillTxt.textContent = scan.status;
+
+      row.dataset.status = scan.status;
+
+      // Re-render open findings panel when scan completes
+      const findingsRow = document.getElementById('findings-' + scanId);
+      if (findingsRow && !findingsRow.classList.contains('hidden') && scan.status === 'done') {
+        const panel = document.getElementById('findings-panel-' + scanId);
+        if (panel) renderFindings(panel, scan);
+      }
+    } catch(_) {}
+  });
+}
+
+setInterval(pollRunning, 2000);
+pollRunning();
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+function httpClass(code) {
+  if (code >= 200 && code < 300) return 'http-2xx';
+  if (code >= 300 && code < 400) return 'http-3xx';
+  if (code >= 400 && code < 500) return 'http-4xx';
+  return 'http-5xx';
+}
+function fuzzerClass(c) {
+  const map = {
+    'HIT':      '<span class="status-pill status-hit"><span class="status-dot"></span>HIT</span>',
+    'SOFT-404': '<span class="status-pill status-soft404"><span class="status-dot"></span>SOFT-404</span>',
+    'REDIRECT': '<span class="status-pill status-redirect"><span class="status-dot"></span>REDIRECT</span>',
+  };
+  return map[c] || `<span class="muted">${esc(c)}</span>`;
+}
+function esc(s) { const d = document.createElement('div'); d.textContent = String(s); return d.innerHTML; }
+</script>
+{% endblock %}

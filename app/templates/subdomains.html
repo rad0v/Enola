@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Subdomain Finder{% endblock %}
+{% block page_title %}Subdomain Finder{% endblock %}
+
+{% block content %}
+<div class="tool-layout reveal">
+
+  <!-- Scan Form -->
+  <div class="card form-card">
+    <div class="card-header">
+      <h2 class="card-title" style="font-size: 20px;">New Scan</h2>
+      <p class="muted" style="font-size: 13px;">Passive CT + active brute-force enumeration</p>
+    </div>
+
+    <form id="scan-form" class="scan-form" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      <div class="form-group">
+        <label class="form-label" for="domain">Target Domain</label>
+        <input class="form-input mono" id="domain" name="domain"
+               type="text" placeholder="example.com" required
+               autocomplete="off" spellcheck="false" />
+        <span class="form-hint">Bare domain only — no http:// prefix</span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Wordlist</label>
+          <select class="form-select" name="wordlist">
+            <option value="small">Small (~100 prefixes)</option>
+            <option value="medium" selected>Medium (~500 prefixes)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Methods</label>
+          <div class="checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" name="passive" value="true" checked />
+              <span>Passive (crt.sh)</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="active" value="true" checked />
+              <span>Active (brute-force)</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="http_probe" value="true" checked />
+              <span>HTTP probe</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Authorization checkbox -->
+      <div class="auth-confirm">
+        <label class="checkbox-label auth-label">
+          <input type="checkbox" id="authorized" name="authorized" value="true" required />
+          <span>I confirm I am authorized to scan this target</span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full" id="submit-btn">
+        <span class="btn-text">Start Scan</span>
+        <span class="btn-spinner hidden"></span>
+      </button>
+    </form>
+  </div>
+
+  <!-- Results Panel -->
+  <div class="results-panel" id="results-panel" style="display:none;">
+    <!-- Progress bar (visible while scan is running) -->
+    <div class="scan-progress-wrap hidden" id="scan-progress-bar">
+      <div class="scan-progress-bar"></div>
+    </div>
+    <div class="results-header">
+      <div class="results-meta">
+        <h3 class="results-title">Results</h3>
+        <span class="scan-target mono" id="results-target"></span>
+      </div>
+      <div class="results-actions">
+        <span class="status-pill" id="scan-status-pill">
+          <span class="status-dot"></span>
+          <span id="scan-status-text">running</span>
+        </span>
+        <span class="muted mono" id="result-count">0 found</span>
+        <button class="btn btn-xs btn-ghost hidden" id="stop-scan-btn" style="border-color:var(--accent-red);color:var(--accent-red);">Stop Scan</button>
+        <a class="btn btn-xs btn-ghost hidden" id="export-json">JSON</a>
+        <a class="btn btn-xs btn-ghost hidden" id="export-csv">CSV</a>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="results-table" id="results-table">
+        <thead>
+          <tr>
+            <th>Subdomain</th>
+            <th>IP(s)</th>
+            <th>CNAME</th>
+            <th>HTTP</th>
+            <th>Server</th>
+            <th>Title</th>
+          </tr>
+        </thead>
+        <tbody id="results-body"></tbody>
+      </table>
+    </div>
+
+    <div class="empty-results hidden" id="empty-results">
+      <p class="muted" style="padding: 24px; text-align: center;">No subdomains resolved. Try enabling active brute-force or a larger wordlist.</p>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+ScanStream.init({
+  formId: 'scan-form',
+  submitUrl: '{{ url_for("subdomains.start_scan") }}',
+  tool: 'subdomain',
+  renderRow: function(r) {
+    const http = r.http_status
+      ? `<span class="badge-status ${httpClass(r.http_status)}">${r.http_status}</span>`
+      : '<span class="muted">—</span>';
+    return `<td class="mono">${esc(r.subdomain)}</td>
+            <td class="mono small">${(r.ips||[]).join('<br>')}</td>
+            <td class="mono small muted">${esc(r.cname||'—')}</td>
+            <td>${http}</td>
+            <td class="mono small muted">${esc(r.server||'—')}</td>
+            <td class="small muted">${esc(r.title||'—')}</td>`;
+  }
+});
+
+function httpClass(code) {
+  if (code >= 200 && code < 300) return 'http-2xx';
+  if (code >= 300 && code < 400) return 'http-3xx';
+  if (code >= 400 && code < 500) return 'http-4xx';
+  return 'http-5xx';
+}
+function esc(s){ const d=document.createElement('div'); d.textContent=String(s); return d.innerHTML; }
+</script>
+{% endblock %}

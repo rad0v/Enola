@@ -1,0 +1,444 @@
+{% extends "base.html" %}
+{% block title %}Scan History{% endblock %}
+{% block page_title %}Scan History{% endblock %}
+
+{% block content %}
+<!-- Centered Hero Section -->
+<section class="hero reveal">
+  <span class="eyebrow">RECONNAISSANCE & ENUMERATION</span>
+  <h1 class="hero-heading">Identify network vulnerabilities in real time.</h1>
+  <p class="hero-subhead">A single-purpose suite of network security tools for passive certificate logs, multi-threaded directory fuzzing, and port scanning.</p>
+  <div>
+    <a href="#scanners-grid" class="btn btn-primary">Start Scanning</a>
+  </div>
+</section>
+
+<!-- Scanners Grid (Tool Cards) -->
+<section id="scanners-grid" class="section-spacer reveal">
+  <div style="text-align: center; margin-bottom: 40px;">
+    <span class="eyebrow">MODULES</span>
+    <h2 style="font-size: 32px; font-weight: 800; margin-top: 4px;">Available Scanner Tools</h2>
+  </div>
+
+  <div class="tools-grid">
+    <!-- Subdomain Card -->
+    <div class="card tool-card">
+      <div>
+        <div class="tool-card-title">
+          <svg class="tool-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          Subdomain Finder
+        </div>
+        <p class="tool-card-desc">Scan target domains using passive Certificate Transparency logs and active resolver brute-forcing. Uncover hidden hosts instantly.</p>
+      </div>
+      <a href="{{ url_for('subdomains.index') }}" class="btn btn-secondary btn-sm btn-full">Open Subdomains</a>
+    </div>
+
+    <!-- Fuzzer Card -->
+    <div class="card tool-card">
+      <div>
+        <div class="tool-card-title">
+          <svg class="tool-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+          Directory Fuzzer
+        </div>
+        <p class="tool-card-desc">Execute multi-threaded directory sweeps with custom wordlists to discover hidden files, directories, and configuration backups.</p>
+      </div>
+      <a href="{{ url_for('fuzzer.index') }}" class="btn btn-secondary btn-sm btn-full">Open Fuzzer</a>
+    </div>
+
+    <!-- Portscan Card -->
+    <div class="card tool-card">
+      <div>
+        <div class="tool-card-title">
+          <svg class="tool-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+          Port Scanner
+        </div>
+        <p class="tool-card-desc">Perform network host port sweeps utilizing Nmap. Automatically identifies running services and application version headers.</p>
+      </div>
+      <a href="{{ url_for('portscan.index') }}" class="btn btn-secondary btn-sm btn-full">Open Scanner</a>
+    </div>
+  </div>
+</section>
+
+<!-- Feature Sections (Alternating side-by-side) -->
+<section class="feature-section section-spacer">
+  <!-- Feature 1 -->
+  <div class="feature-row reveal">
+    <div class="feature-text">
+      <div class="feature-icon-wrap">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      </div>
+      <h3 class="feature-headline">Passive &amp; Active Subdomain Discovery</h3>
+      <ul class="feature-list">
+        <li class="feature-item"><span class="feature-item-plus">+</span> Passive crt.sh certificate logs parser for footprint-free intelligence gathering</li>
+        <li class="feature-item"><span class="feature-item-plus">+</span> High-performance active DNS resolver brute-forcing</li>
+        <li class="feature-item"><span class="feature-item-plus">+</span> Integrated HTTP banner probing to determine live services and server software</li>
+        <li class="feature-item"><span class="feature-item-plus">+</span> Selectable built-in small or medium prefix dictionary lists</li>
+      </ul>
+    </div>
+    <div class="feature-visual">
+      <div class="feature-illustration-card">
+        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+          <span class="mono small" style="color:var(--accent-blue)">dns_resolver.log</span>
+          <span class="status-pill status-done" style="font-size: 10px; padding: 2px 8px;"><span class="status-dot"></span>Active</span>
+        </div>
+        <div class="mono" style="font-size:11.5px; line-height:1.5; color:var(--text-heading);">
+          <div style="color:var(--text-muted); font-size: 10.5px;">> Resolving target subdomains...</div>
+          <div>[+] <span style="color:var(--accent-green)">api.target.com</span> &rarr; 104.244.42.1</div>
+          <div>[+] <span style="color:var(--accent-green)">dev.target.com</span> &rarr; 104.244.42.2</div>
+          <div>[+] <span style="color:var(--accent-green)">admin.target.com</span> &rarr; CNAME prod-lb.aws</div>
+          <div style="opacity:0.5;">[+] <span style="color:var(--accent-green)">vpn.target.com</span> &rarr; 104.244.42.50</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feature 2 -->
+  <div class="feature-row reveal">
+    <div class="feature-text">
+      <div class="feature-icon-wrap" style="color: var(--accent-amber); background: rgba(255, 179, 0, 0.1); border-color: rgba(255, 179, 0, 0.2);">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+      </div>
+      <h3 class="feature-headline">Threaded Path &amp; Directory Fuzzing</h3>
+      <ul class="feature-list">
+        <li class="feature-item"><span class="feature-item-plus">+</span> Concurrent request worker threads with customizable task sizes</li>
+        <li class="feature-item"><span class="feature-item-plus">+</span> Response delays (ms) adjustments for target rate-limiting mitigation</li>
+        <li class="feature-item"><span class="feature-item-plus">+</span> File suffix extension appending (e.g. .bak, .zip, .php)</li>
+        <li class="feature-item"><span class="feature-item-plus">+</span> Automated soft-404 detection and response classification filtering</li>
+      </ul>
+    </div>
+    <div class="feature-visual">
+      <div class="feature-illustration-card">
+        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+          <span class="mono small" style="color:var(--accent-amber)">fuzz_results.csv</span>
+          <span class="status-pill status-running" style="font-size: 10px; padding: 2px 8px;"><span class="status-dot"></span>140 req/s</span>
+        </div>
+        <div class="mono" style="font-size:11px; line-height:1.5; color:var(--text-heading);">
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.04); padding-bottom:4px; margin-bottom:6px; color:var(--text-muted); font-size: 10px;">
+            <span>Path</span><span>Status</span><span>Size</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom: 2px;">
+            <span>/admin/login.php</span><span class="badge-status http-2xx" style="padding:0px 4px; font-size:10px;">200</span><span>4.2kb</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom: 2px;">
+            <span>/uploads/backup.zip</span><span class="badge-status http-3xx" style="padding:0px 4px; font-size:10px;">301</span><span>120mb</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; opacity:0.5;">
+            <span>/config.json</span><span class="badge-status http-4xx" style="padding:0px 4px; font-size:10px;">403</span><span>240b</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feature 3 -->
+  <div class="feature-row reveal">
+    <div class="feature-text">
+      <div class="feature-icon-wrap" style="color: var(--accent-red); background: rgba(255, 59, 78, 0.1); border-color: rgba(255, 59, 78, 0.2);">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+      </div>
+      <h3 class="feature-headline">Port Discovery &amp; Version Sweep</h3>
+      <ul class="feature-list">
+        <li class="feature-item"><span class="feature-item-plus">+</span> Comprehensive TCP/UDP host sweeps using local Nmap wrapper integrations</li>
+        <li class="feature-item"><span class="feature-item-plus">+</span> Service application banner scanning and active version identifier (-sV)</li>
+        <li class="feature-item"><span class="feature-item-plus">+</span> Quick scan profiles for top 100 ports or customizable sweep ports</li>
+        <li class="feature-item"><span class="feature-item-plus">+</span> Real-time scan result streaming and expansion analysis reports</li>
+      </ul>
+    </div>
+    <div class="feature-visual">
+      <div class="feature-illustration-card">
+        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+          <span class="mono small" style="color:var(--accent-red)">nmap_scan_report</span>
+          <span class="status-pill status-done" style="font-size:10px; padding:2px 8px; color:var(--accent-red); background:rgba(255,59,78,0.08); border-color:rgba(255,59,78,0.15);"><span class="status-dot" style="background:var(--accent-red)"></span>Finished</span>
+        </div>
+        <div class="mono" style="font-size:11px; line-height:1.5; color:var(--text-heading);">
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.04); padding-bottom:4px; margin-bottom:6px; color:var(--text-muted); font-size: 10px;">
+            <span>Port</span><span>State</span><span>Service info</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom: 2px;">
+            <span>22/tcp</span><span style="color:var(--accent-red); font-weight:600;">open</span><span>OpenSSH 8.2p1 Ubuntu</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom: 2px;">
+            <span>80/tcp</span><span style="color:var(--accent-red); font-weight:600;">open</span><span>nginx 1.18.0 WebServer</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; opacity:0.5;">
+            <span>443/tcp</span><span style="color:var(--accent-red); font-weight:600;">open</span><span>nginx 1.18.0 SSL</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Scan History Section -->
+<section class="section-spacer reveal" style="border-top: 1px solid var(--border-color); padding-top: 60px;">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:30px;">
+    <div>
+      <span class="eyebrow">HISTORY</span>
+      <h2 style="font-size: 26px; font-weight: 800; margin-top: 4px;">Session Scan Log</h2>
+      <p class="muted" style="margin-top: 6px;">All scans run in this session. Click a row to expand findings.</p>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="location.reload()">↻ Refresh</button>
+  </div>
+
+  {% if not scans %}
+  <div class="empty-state">
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48" class="empty-icon">
+      <circle cx="24" cy="24" r="20"/>
+      <path d="M24 14v10l6 4"/>
+    </svg>
+    <p class="empty-title">No scans yet</p>
+    <p class="muted">Run a scan from any tool and it'll appear here.</p>
+  </div>
+  {% else %}
+
+  <!-- Running scans banner (live counts, auto-refreshes) -->
+  <div id="live-banner"></div>
+
+  <div class="card" style="padding:0; overflow:hidden;">
+    <div class="table-wrap">
+      <table class="results-table" id="history-table">
+        <thead>
+          <tr>
+            <th style="width:40px;"></th>
+            <th>Tool</th>
+            <th>Target</th>
+            <th>Status</th>
+            <th>Findings</th>
+            <th>Started</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for scan in scans %}
+          <!-- Summary row -->
+          <tr class="scan-row" data-scan-id="{{ scan.id }}" data-status="{{ scan.status }}"
+              onclick="toggleFindings('{{ scan.id }}')" style="cursor:pointer;">
+            <td style="text-align: center;">
+              <span class="expand-chevron" id="chev-{{ scan.id }}">›</span>
+            </td>
+            <td>
+              <span class="badge badge-tool badge-{{ scan.tool }}">{{ scan.tool }}</span>
+            </td>
+            <td class="mono" style="font-weight: 500;">{{ scan.target }}</td>
+            <td>
+              <span class="status-pill status-{{ scan.status }}" id="pill-{{ scan.id }}">
+                <span class="status-dot"></span>
+                <span id="pill-txt-{{ scan.id }}">{{ scan.status }}</span>
+              </span>
+            </td>
+            <td class="mono" id="count-{{ scan.id }}" style="font-weight: 600; color: var(--text-heading);">{{ scan.results | length }}</td>
+            <td class="muted mono" style="font-size:12px;">{{ scan.created_at[:19].replace('T',' ') }}</td>
+            <td onclick="event.stopPropagation()">
+              <div style="display:flex; gap:8px;">
+                <a href="{{ url_for('dashboard.export_scan', scan_id=scan.id, fmt='json') }}"
+                   class="btn btn-xs btn-ghost">JSON</a>
+                <a href="{{ url_for('dashboard.export_scan', scan_id=scan.id, fmt='csv') }}"
+                   class="btn btn-xs btn-ghost">CSV</a>
+              </div>
+            </td>
+          </tr>
+          <!-- Findings expansion row (hidden by default) -->
+          <tr class="findings-row hidden" id="findings-{{ scan.id }}">
+            <td colspan="7">
+              <div class="findings-panel" id="findings-panel-{{ scan.id }}">
+                <div class="findings-loading muted" style="padding:24px; font-size:13.5px;">
+                  Loading findings…
+                </div>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── Expand/collapse findings ──────────────────────────────────────────────
+const _loaded = {};
+
+function toggleFindings(scanId) {
+  const row   = document.getElementById('findings-' + scanId);
+  const chev  = document.getElementById('chev-' + scanId);
+  if (!row) return;
+
+  const isOpen = !row.classList.contains('hidden');
+  if (isOpen) {
+    row.classList.add('hidden');
+    chev.textContent = '›';
+    chev.classList.remove('open');
+    return;
+  }
+
+  row.classList.remove('hidden');
+  chev.textContent = '›';
+  chev.classList.add('open');
+
+  if (!_loaded[scanId]) {
+    _loaded[scanId] = true;
+    fetchAndRender(scanId);
+  }
+}
+
+async function fetchAndRender(scanId) {
+  const panel = document.getElementById('findings-panel-' + scanId);
+  try {
+    const resp = await fetch('/scan/' + scanId + '/status');
+    const scan = await resp.json();
+    renderFindings(panel, scan);
+  } catch(e) {
+    panel.innerHTML = '<p class="muted" style="padding:20px 24px;">Failed to load findings.</p>';
+  }
+}
+
+function renderFindings(panel, scan) {
+  const results = scan.results || [];
+  const tool    = scan.tool;
+
+  if (results.length === 0) {
+    panel.innerHTML = '<p class="muted" style="padding:20px 24px;">No findings recorded for this scan.</p>';
+    return;
+  }
+
+  let html = '<div style="overflow-x:auto;"><table class="results-table findings-table">';
+
+  if (tool === 'portscan') {
+    html += `<thead><tr>
+      <th>Port</th><th>Protocol</th><th>State</th><th>Service</th><th>Version</th><th>IP</th>
+    </tr></thead><tbody>`;
+    results.forEach(r => {
+      const sc = r.state === 'open' ? 'state-open' : r.state === 'closed' ? 'state-closed' : 'state-filtered';
+      html += `<tr>
+        <td class="mono">${esc(r.port)}</td>
+        <td class="mono muted">${esc(r.protocol)}</td>
+        <td><span class="status-pill ${sc}"><span class="status-dot"></span>${esc(r.state)}</span></td>
+        <td class="mono">${esc(r.service||'—')}</td>
+        <td class="mono muted small">${esc(r.version||'—')}</td>
+        <td class="mono muted small">${esc(r.ip||'')}</td>
+      </tr>`;
+    });
+
+  } else if (tool === 'subdomain') {
+    html += `<thead><tr>
+      <th>Subdomain</th><th>IP(s)</th><th>CNAME</th><th>HTTP</th><th>Server</th><th>Title</th>
+    </tr></thead><tbody>`;
+    results.forEach(r => {
+      const code = r.http_status;
+      const hc   = code ? httpClass(code) : '';
+      const badge = code
+        ? `<span class="badge-status ${hc}">${code}</span>`
+        : '<span class="muted">—</span>';
+      html += `<tr>
+        <td class="mono">${esc(r.subdomain)}</td>
+        <td class="mono small">${(r.ips||[]).map(esc).join('<br>')}</td>
+        <td class="mono small muted">${esc(r.cname||'—')}</td>
+        <td>${badge}</td>
+        <td class="mono small muted">${esc(r.server||'—')}</td>
+        <td class="small muted">${esc(r.title||'—')}</td>
+      </tr>`;
+    });
+
+  } else if (tool === 'fuzzer') {
+    html += `<thead><tr>
+      <th>Path</th><th>Status</th><th>Length</th><th>Time (ms)</th><th>Classification</th>
+    </tr></thead><tbody>`;
+    results.forEach(r => {
+      const cls = fuzzerClass(r.classification);
+      html += `<tr>
+        <td class="mono">${esc(r.path)}</td>
+        <td><span class="badge-status ${httpClass(r.status)}">${r.status}</span></td>
+        <td class="mono muted">${r.length}</td>
+        <td class="mono muted">${r.response_ms}</td>
+        <td>${cls}</td>
+      </tr>`;
+    });
+  }
+
+  html += '</tbody></table></div>';
+
+  // Params summary
+  const p = scan.params || {};
+  const paramParts = Object.entries(p)
+    .filter(([k,v]) => v !== null && v !== '' && v !== false)
+    .map(([k,v]) => `<span class="param-chip"><span class="muted">${esc(k)}:</span> ${esc(String(v))}</span>`);
+  if (paramParts.length) {
+    html = `<div class="findings-params">${paramParts.join('')}</div>` + html;
+  }
+
+  panel.innerHTML = html;
+}
+
+// ── Live scan polling (updates count + pill for running scans) ────────────
+function pollRunning() {
+  const rows = document.querySelectorAll('.scan-row[data-status="running"], .scan-row[data-status="pending"]');
+  if (!rows.length) return;
+
+  const banner = document.getElementById('live-banner');
+  if (banner && rows.length > 0) {
+    banner.innerHTML = `<div class="alert alert-info" style="margin-bottom:16px;">
+      ${rows.length} scan${rows.length > 1 ? 's' : ''} still running in the background —
+      counts update automatically.
+    </div>`;
+  }
+
+  rows.forEach(async function(row) {
+    const scanId = row.dataset.scanId;
+    try {
+      const resp = await fetch('/scan/' + scanId + '/status');
+      const scan = await resp.json();
+
+      // Update count
+      const countEl = document.getElementById('count-' + scanId);
+      if (countEl) countEl.textContent = (scan.results||[]).length;
+
+      // Update pill
+      const pill    = document.getElementById('pill-' + scanId);
+      const pillTxt = document.getElementById('pill-txt-' + scanId);
+      if (pill)    pill.className = 'status-pill status-' + scan.status;
+      if (pillTxt) pillTxt.textContent = scan.status;
+
+      // Update row data-status so it drops out of the polling set when done
+      row.dataset.status = scan.status;
+
+      // If findings panel is open and scan just finished, re-render it
+      const findingsRow = document.getElementById('findings-' + scanId);
+      if (findingsRow && !findingsRow.classList.contains('hidden') && scan.status === 'done') {
+        const panel = document.getElementById('findings-panel-' + scanId);
+        if (panel) renderFindings(panel, scan);
+      }
+
+      if (scan.status !== 'running' && scan.status !== 'pending') {
+        if (banner && !document.querySelector('.scan-row[data-status="running"], .scan-row[data-status="pending"]')) {
+          banner.innerHTML = '';
+        }
+      }
+    } catch(_) {}
+  });
+}
+
+// Poll every 2s while there are running scans
+setInterval(pollRunning, 2000);
+pollRunning();
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+function httpClass(code) {
+  if (code >= 200 && code < 300) return 'http-2xx';
+  if (code >= 300 && code < 400) return 'http-3xx';
+  if (code >= 400 && code < 500) return 'http-4xx';
+  return 'http-5xx';
+}
+function fuzzerClass(c) {
+  const map = {
+    'HIT':      '<span class="status-pill status-hit"><span class="status-dot"></span>HIT</span>',
+    'SOFT-404': '<span class="status-pill status-soft404"><span class="status-dot"></span>SOFT-404</span>',
+    'REDIRECT': '<span class="status-pill status-redirect"><span class="status-dot"></span>REDIRECT</span>',
+  };
+  return map[c] || `<span class="muted">${esc(c)}</span>`;
+}
+function esc(s) { const d = document.createElement('div'); d.textContent = String(s); return d.innerHTML; }
+</script>
+{% endblock %}

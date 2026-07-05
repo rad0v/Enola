@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}Directory Fuzzer{% endblock %}
+{% block page_title %}Directory Fuzzer{% endblock %}
+
+{% block content %}
+<div class="tool-layout reveal">
+
+  <div class="card form-card">
+    <div class="card-header">
+      <h2 class="card-title" style="font-size: 20px;">New Scan</h2>
+      <p class="muted" style="font-size: 13px;">Discover hidden paths &amp; files on a target URL</p>
+    </div>
+
+    <form id="scan-form" class="scan-form" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <!-- Built URL sent to backend, assembled from scheme toggle + domain -->
+      <input type="hidden" name="url" id="url-hidden" />
+
+      <div class="form-group">
+        <label class="form-label">Target</label>
+        <div class="url-input-group">
+          <!-- Scheme toggle -->
+          <button type="button" class="scheme-toggle" id="scheme-toggle"
+                  aria-label="Toggle HTTP/HTTPS" title="Click to toggle scheme">
+            <span id="scheme-label">https</span>
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M2 4l3-3 3 3M2 6l3 3 3-3"/>
+            </svg>
+          </button>
+          <span class="url-sep">://</span>
+          <input class="form-input mono url-domain-input" id="domain-input"
+                 type="text" placeholder="example.com" required
+                 autocomplete="off" spellcheck="false" />
+        </div>
+        <span class="form-hint">Enter the domain — select http or https with the toggle</span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Wordlist</label>
+          <select class="form-select" name="wordlist">
+            <option value="small">Small (fast)</option>
+            <option value="medium" selected>Medium (recommended)</option>
+            <option value="large">Large (thorough)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Workers</label>
+          <input class="form-input" name="workers" type="number"
+                 min="1" max="20" value="10" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Delay between requests (ms)</label>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <input type="range" name="delay_ms" id="delay-slider"
+                   min="0" max="2000" step="50" value="0"
+                   class="range-slider" />
+            <span class="mono muted" id="delay-display">0 ms</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Extra extensions (comma-sep)</label>
+          <input class="form-input mono" name="extensions" type="text"
+                 placeholder=".php,.bak,.zip (leave blank for defaults)" />
+        </div>
+      </div>
+
+      <div class="auth-confirm">
+        <label class="checkbox-label auth-label">
+          <input type="checkbox" id="authorized" name="authorized" value="true" required />
+          <span>I confirm I am authorized to scan this target</span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full" id="submit-btn">
+        <span class="btn-text">Start Scan</span>
+        <span class="btn-spinner hidden"></span>
+      </button>
+    </form>
+  </div>
+
+  <div class="results-panel" id="results-panel" style="display:none;">
+    <!-- Progress bar (visible while scan is running) -->
+    <div class="scan-progress-wrap hidden" id="scan-progress-bar">
+      <div class="scan-progress-bar"></div>
+    </div>
+    <div class="results-header">
+      <div class="results-meta">
+        <h3 class="results-title">Results</h3>
+        <span class="scan-target mono" id="results-target"></span>
+      </div>
+      <div class="results-actions">
+        <span class="status-pill" id="scan-status-pill">
+          <span class="status-dot"></span>
+          <span id="scan-status-text">running</span>
+        </span>
+        <span class="muted mono" id="result-count">0 found</span>
+        <button class="btn btn-xs btn-ghost hidden" id="stop-scan-btn" style="border-color:var(--accent-red);color:var(--accent-red);">Stop Scan</button>
+        <a class="btn btn-xs btn-ghost hidden" id="export-json">JSON</a>
+        <a class="btn btn-xs btn-ghost hidden" id="export-csv">CSV</a>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="results-table" id="results-table">
+        <thead>
+          <tr>
+            <th>Path</th>
+            <th>Status</th>
+            <th>Length</th>
+            <th>Time (ms)</th>
+            <th>Classification</th>
+          </tr>
+        </thead>
+        <tbody id="results-body"></tbody>
+      </table>
+    </div>
+
+    <div class="empty-results hidden" id="empty-results">
+      <p class="muted" style="padding: 24px; text-align: center;">No paths found. Try a larger wordlist or check the target URL.</p>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── Scheme toggle ─────────────────────────────────────────────────────────
+let _scheme = 'https';
+const _schemeToggle = document.getElementById('scheme-toggle');
+const _schemeLabel  = document.getElementById('scheme-label');
+
+_schemeToggle.addEventListener('click', function() {
+  _scheme = _scheme === 'https' ? 'http' : 'https';
+  _schemeLabel.textContent = _scheme;
+  _schemeToggle.classList.toggle('scheme-http', _scheme === 'http');
+});
+
+// ── Delay slider display ──────────────────────────────────────────────────
+document.getElementById('delay-slider').addEventListener('input', function() {
+  document.getElementById('delay-display').textContent = this.value + ' ms';
+});
+
+// ── Assemble URL into hidden field before submit ──────────────────────────
+document.getElementById('scan-form').addEventListener('submit', function() {
+  const domain = document.getElementById('domain-input').value.trim().replace(/^https?:\/\//, '');
+  document.getElementById('url-hidden').value = _scheme + '://' + domain;
+}, true); // capture phase so it fires before ScanStream's listener
+
+// ── Init stream ───────────────────────────────────────────────────────────
+ScanStream.init({
+  formId: 'scan-form',
+  submitUrl: '{{ url_for("fuzzer.start_scan") }}',
+  tool: 'fuzzer',
+  renderRow: function(r) {
+    const cls = classLabel(r.classification);
+    return `<td class="mono">${esc(r.path)}</td>
+            <td><span class="badge-status ${httpClass(r.status)}">${r.status}</span></td>
+            <td class="mono muted">${r.length}</td>
+            <td class="mono muted">${r.response_ms}</td>
+            <td>${cls}</td>`;
+  }
+});
+
+function classLabel(c) {
+  const map = {
+    'HIT':      '<span class="status-pill status-hit"><span class="status-dot"></span>HIT</span>',
+    'SOFT-404': '<span class="status-pill status-soft404"><span class="status-dot"></span>SOFT-404</span>',
+    'REDIRECT': '<span class="status-pill status-redirect"><span class="status-dot"></span>REDIRECT</span>',
+  };
+  return map[c] || `<span class="muted">${esc(c)}</span>`;
+}
+function httpClass(code) {
+  if (code >= 200 && code < 300) return 'http-2xx';
+  if (code >= 300 && code < 400) return 'http-3xx';
+  if (code >= 400 && code < 500) return 'http-4xx';
+  return 'http-5xx';
+}
+function esc(s){ const d=document.createElement('div'); d.textContent=String(s); return d.innerHTML; }
+</script>
+{% endblock %}

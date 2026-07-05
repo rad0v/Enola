@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enola - Website Fingerprinter</title>
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='enola.ico') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}" />
+</head>
+<body>
+
+  <!-- Background Glow Orbs -->
+  <div class="glow-orbs-container">
+    <div class="glow-orb glow-orb-1"></div>
+    <div class="glow-orb glow-orb-2"></div>
+    <div class="glow-orb glow-orb-3"></div>
+  </div>
+
+  <!-- Sticky Top Navbar -->
+  <header class="navbar">
+    <div class="navbar-container">
+
+      <!-- Logo -->
+      <a href="{{ url_for('dashboard.index') }}" class="navbar-logo">
+        <img src="{{ url_for('static', filename='enola.png') }}" alt="Enola" class="logo-img" />
+        <span class="logo-text">Enola</span>
+      </a>
+
+      <!-- Desktop nav links -->
+      <nav class="navbar-links" id="nav-links">
+        <a href="{{ url_for('subdomains.index') }}"
+           class="nav-link {% if request.blueprint == 'subdomains' %}active{% endif %}">
+          Subdomain Finder
+        </a>
+        <a href="{{ url_for('fuzzer.index') }}"
+           class="nav-link {% if request.blueprint == 'fuzzer' %}active{% endif %}">
+          Directory Fuzzer
+        </a>
+        <a href="{{ url_for('portscan.index') }}"
+           class="nav-link {% if request.blueprint == 'portscan' %}active{% endif %}">
+          Port Scanner
+        </a>
+        <a href="{{ url_for('dashboard.history') }}"
+           class="nav-link {% if request.blueprint == 'dashboard' and request.endpoint == 'dashboard.history' %}active{% endif %}">
+          Scan History
+        </a>
+      </nav>
+
+      <!-- Desktop action + hamburger -->
+      <div class="navbar-actions">
+        <!-- <a href="{{ url_for('subdomains.index') }}" class="btn btn-primary btn-sm nav-new-scan">New Scan</a> -->
+        <button class="hamburger" id="hamburger-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Mobile drawer -->
+    <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+      <nav class="mobile-nav">
+        <a href="{{ url_for('subdomains.index') }}"
+           class="mobile-nav-link {% if request.blueprint == 'subdomains' %}active{% endif %}">
+          Subdomain Finder
+        </a>
+        <a href="{{ url_for('fuzzer.index') }}"
+           class="mobile-nav-link {% if request.blueprint == 'fuzzer' %}active{% endif %}">
+          Directory Fuzzer
+        </a>
+        <a href="{{ url_for('portscan.index') }}"
+           class="mobile-nav-link {% if request.blueprint == 'portscan' %}active{% endif %}">
+          Port Scanner
+        </a>
+        <a href="{{ url_for('dashboard.history') }}"
+           class="mobile-nav-link {% if request.blueprint == 'dashboard' and request.endpoint == 'dashboard.history' %}active{% endif %}">
+          Scan History
+        </a>
+        <!-- <a href="{{ url_for('subdomains.index') }}" class="btn btn-primary" style="width:100%; margin-top:8px;">New Scan</a> -->
+      </nav>
+    </div>
+
+  </header>
+
+  <!-- Main Content Wrap -->
+  <div class="main-wrap">
+    <main class="content">
+
+      <!-- Page title topbar — hidden on pages that override topbar_title to nothing -->
+      {% block topbar_title %}
+      <div class="page-topbar reveal">
+        <h1 class="page-topbar-heading">{% block page_title %}Dashboard{% endblock %}</h1>
+      </div>
+      {% endblock %}
+
+      <!-- Flash Messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+          <div class="alert alert-{{ cat }}">{{ msg }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <!-- Core Content Block -->
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="{{ url_for('static', filename='js/scan-stream.js') }}"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+      // ── Scroll reveal ────────────────────────────────────────────
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.05, rootMargin: "0px 0px -50px 0px" });
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+      // ── Hamburger menu ───────────────────────────────────────────
+      const btn  = document.getElementById('hamburger-btn');
+      const menu = document.getElementById('mobile-menu');
+
+      if (btn && menu) {
+        btn.addEventListener('click', function () {
+          const open = menu.classList.toggle('open');
+          btn.classList.toggle('open', open);
+          btn.setAttribute('aria-expanded', open);
+          menu.setAttribute('aria-hidden', !open);
+          document.body.classList.toggle('menu-open', open);
+        });
+
+        // Close when a link is tapped
+        menu.querySelectorAll('a').forEach(link => {
+          link.addEventListener('click', () => {
+            menu.classList.remove('open');
+            btn.classList.remove('open');
+            btn.setAttribute('aria-expanded', 'false');
+            menu.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('menu-open');
+          });
+        });
+
+        // Close on backdrop click
+        document.addEventListener('click', function (e) {
+          if (menu.classList.contains('open') && !menu.contains(e.target) && !btn.contains(e.target)) {
+            menu.classList.remove('open');
+            btn.classList.remove('open');
+            btn.setAttribute('aria-expanded', 'false');
+            menu.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('menu-open');
+          }
+        });
+      }
+
+    });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

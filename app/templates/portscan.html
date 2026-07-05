@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Port Scanner{% endblock %}
+{% block page_title %}Port Scanner{% endblock %}
+
+{% block content %}
+
+{% if not nmap_ok %}
+<div class="alert alert-warning reveal" style="margin-bottom:24px;">
+  <strong>nmap not found.</strong> Install nmap and ensure it's on your system PATH before scanning.
+  <span class="muted" style="display:block;font-size:12px;margin-top:4px;">
+    Linux: <code class="mono">sudo apt install nmap</code> &nbsp;|&nbsp;
+    macOS: <code class="mono">brew install nmap</code> &nbsp;|&nbsp;
+    Windows: <a href="https://nmap.org/download.html" target="_blank" rel="noopener" class="link">nmap.org/download</a>
+  </span>
+</div>
+{% endif %}
+
+<div class="tool-layout reveal">
+
+  <div class="card form-card">
+    <div class="card-header">
+      <h2 class="card-title" style="font-size: 20px;">New Scan</h2>
+      <p class="muted" style="font-size: 13px;">TCP/UDP port scanning via Nmap</p>
+    </div>
+
+    <form id="scan-form" class="scan-form" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      <div class="form-group">
+        <label class="form-label" for="target">Target IP or Hostname</label>
+        <input class="form-input mono" id="target" name="target"
+               type="text" placeholder="192.168.1.1 or example.com" required
+               autocomplete="off" spellcheck="false" />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Scan Profile</label>
+          <select class="form-select" name="profile" id="profile-select">
+            <option value="quick" selected>Quick — Top 100 ports</option>
+            <option value="full">Full — All 65535 ports</option>
+            <option value="custom">Custom port list</option>
+          </select>
+        </div>
+        <div class="form-group" id="custom-ports-group" style="display:none;">
+          <label class="form-label">Custom Ports</label>
+          <input class="form-input mono" name="ports" type="text"
+                 placeholder="22,80,443,8000-9000" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Options</label>
+          <div class="checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" name="sV" value="true" checked />
+              <span>Service/version detection (-sV)</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="udp" value="true" />
+              <span>UDP scan (-sU, requires root/admin)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-confirm">
+        <label class="checkbox-label auth-label">
+          <input type="checkbox" id="authorized" name="authorized" value="true" required />
+          <span>I confirm I am authorized to scan this target</span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full" id="submit-btn"
+              {% if not nmap_ok %}disabled title="nmap not available"{% endif %}>
+        <span class="btn-text">Start Scan</span>
+        <span class="btn-spinner hidden"></span>
+      </button>
+    </form>
+  </div>
+
+  <div class="results-panel" id="results-panel" style="display:none;">
+    <!-- Progress bar (visible while scan is running) -->
+    <div class="scan-progress-wrap hidden" id="scan-progress-bar">
+      <div class="scan-progress-bar"></div>
+    </div>
+    <div class="results-header">
+      <div class="results-meta">
+        <h3 class="results-title">Results</h3>
+        <span class="scan-target mono" id="results-target"></span>
+      </div>
+      <div class="results-actions">
+        <span class="status-pill" id="scan-status-pill">
+          <span class="status-dot"></span>
+          <span id="scan-status-text">running</span>
+        </span>
+        <span class="muted mono" id="result-count">0 ports</span>
+        <button class="btn btn-xs btn-ghost hidden" id="stop-scan-btn" style="border-color:var(--accent-red);color:var(--accent-red);">Stop Scan</button>
+        <a class="btn btn-xs btn-ghost hidden" id="export-json">JSON</a>
+        <a class="btn btn-xs btn-ghost hidden" id="export-csv">CSV</a>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="results-table" id="results-table">
+        <thead>
+          <tr>
+            <th>Port</th>
+            <th>Protocol</th>
+            <th>State</th>
+            <th>Service</th>
+            <th>Version</th>
+            <th>IP</th>
+          </tr>
+        </thead>
+        <tbody id="results-body"></tbody>
+      </table>
+    </div>
+
+    <div class="empty-results hidden" id="empty-results">
+      <p class="muted" style="padding: 24px; text-align: center;">No open ports found within the scanned range.</p>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Show/hide custom ports field
+document.getElementById('profile-select').addEventListener('change', function() {
+  const grp = document.getElementById('custom-ports-group');
+  grp.style.display = this.value === 'custom' ? 'block' : 'none';
+});
+
+ScanStream.init({
+  formId: 'scan-form',
+  submitUrl: '{{ url_for("portscan.start_scan") }}',
+  tool: 'portscan',
+  renderRow: function(r) {
+    const stateClass = r.state === 'open' ? 'state-open'
+                     : r.state === 'closed' ? 'state-closed' : 'state-filtered';
+    return `<td class="mono">${esc(r.port)}</td>
+            <td class="mono muted">${esc(r.protocol)}</td>
+            <td><span class="status-pill ${stateClass}"><span class="status-dot"></span>${esc(r.state)}</span></td>
+            <td class="mono">${esc(r.service||'—')}</td>
+            <td class="mono muted small">${esc(r.version||'—')}</td>
+            <td class="mono muted small">${esc(r.ip||'')}</td>`;
+  }
+});
+function esc(s){ const d=document.createElement('div'); d.textContent=String(s); return d.innerHTML; }
+</script>
+{% endblock %}
