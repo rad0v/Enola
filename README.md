@@ -1,14 +1,12 @@
-# Enola — ReconSuite
+# EnolaRecon-Suite
 
-A self-hosted, dark-themed web recon toolkit combining three tools in one dashboard:
+A self-hosted web recon toolkit combining three tools in one dashboard:
 
 | Tool | Description |
 |------|-------------|
 | **Subdomain Finder** | Passive (crt.sh) + active DNS brute-force |
 | **Directory Fuzzer** | Concurrent path & file discovery with soft-404 detection |
 | **Port Scanner** | Nmap wrapper with live SSE result streaming |
-
-> **For authorized use only.** Every scan form requires explicit authorization confirmation.
 
 ---
 
@@ -72,7 +70,6 @@ Enola/
 
 ## Security Notes
 
-- All scan forms require an **authorization checkbox** — the form won't submit without it.
 - Private/loopback IP ranges are blocked by default (SSRF guard). Enable `ALLOW_INTERNAL_TARGETS=true` to scan LAN targets.
 - nmap is invoked as a **subprocess argument list** — never via `shell=True` or string concatenation.
 - CSRF protection on all forms via Flask-WTF.
